@@ -4,6 +4,8 @@ import "internal/runtime/atomic"
 
 const RedoxHasSysmon = haveSysmon
 
+func RedoxCPUCount() int32 { return getCPUCount() }
+
 type RedoxNote struct{ n note }
 
 func (n *RedoxNote) Clear()             { noteclear(&n.n) }
