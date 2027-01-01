@@ -1696,15 +1696,17 @@ func stopTheWorldWithSema(reason stwReason) worldStop {
 	if wait {
 		for {
 			if GOOS == "redox" {
-				if atomic.Loadint32(&sched.stopwait) == 0 {
+				// Serialize note clearing with the last stopping M's wakeup.
+				lock(&sched.lock)
+				done := sched.stopwait == 0
+				if done {
 					noteclear(&sched.stopnote)
+				}
+				unlock(&sched.lock)
+				if done {
 					break
 				}
 				procyield(1000)
-				if atomic.Loadint32(&sched.stopwait) == 0 {
-					noteclear(&sched.stopnote)
-					break
-				}
 				preemptall()
 				continue
 			}
@@ -2214,8 +2216,9 @@ func forEachPInternal(fn func(*p)) {
 		for {
 			if GOOS == "redox" {
 				lock(&sched.lock)
-				for _, p2 := range allp {
-					if p2 != pp && p2.status == _Pidle && atomic.Cas(&p2.runSafePointFn, 1, 0) {
+				// _Pidle can also describe a P already handed to an M.
+				for p2 := sched.pidle.ptr(); p2 != nil; p2 = p2.link.ptr() {
+					if atomic.Cas(&p2.runSafePointFn, 1, 0) {
 						fn(p2)
 						sched.safePointWait--
 					}
