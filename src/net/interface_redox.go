@@ -6,10 +6,7 @@
 
 package net
 
-import (
-	"os"
-	"strings"
-)
+import "os"
 
 const redoxNetcfg = "/scheme/netcfg/ifaces/eth0"
 const redoxMulticastNetcfg = "/scheme/netcfg/multicast/list"
@@ -47,7 +44,7 @@ func interfaceTable(ifindex int) ([]Interface, error) {
 		ifi := redoxInterfaces[i]
 		if ifi.Name == "eth0" {
 			if mac, err := os.ReadFile(redoxNetcfg + "/mac"); err == nil {
-				if hw, err := ParseMAC(strings.TrimSpace(string(mac))); err == nil {
+				if hw, err := ParseMAC(trimSpace(string(mac))); err == nil {
 					ifi.HardwareAddr = hw
 				}
 			}
@@ -79,7 +76,7 @@ func interfaceAddrTable(ifi *Interface) ([]Addr, error) {
 		if err != nil {
 			return nil, err
 		}
-		cidr := strings.TrimSpace(string(data))
+		cidr := trimSpace(string(data))
 		if cidr != "" && cidr != "Not configured" {
 			ip, network, err := ParseCIDR(cidr)
 			if err != nil {
@@ -103,7 +100,7 @@ func interfaceMulticastAddrTable(ifi *Interface) ([]Addr, error) {
 	if err != nil {
 		return nil, err
 	}
-	fields := strings.Fields(string(data))
+	fields := getFields(string(data))
 	addrs := make([]Addr, 0, len(fields))
 	for _, field := range fields {
 		ip := ParseIP(field)
