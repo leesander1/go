@@ -4,10 +4,7 @@
 
 package runtime
 
-import (
-	"internal/goarch"
-	"unsafe"
-)
+import "unsafe"
 
 type sigctxt struct {
 	info *siginfo
@@ -60,5 +57,5 @@ func (c *sigctxt) set_rsp(x uint64) { c.regs().ucmcontext.rsp = x }
 
 func (c *sigctxt) set_sigcode(x uint64) { c.info.si_code = int32(x) }
 func (c *sigctxt) set_sigaddr(x uint64) {
-	*(*uintptr)(add(unsafe.Pointer(c.info), 2*goarch.PtrSize)) = uintptr(x)
+	c.info.si_addr = uintptr(x)
 }
