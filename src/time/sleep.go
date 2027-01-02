@@ -21,9 +21,8 @@ var asynctimerchan = godebug.New("asynctimerchan")
 // channel code paths in the runtime.
 func syncTimer(c chan Time) unsafe.Pointer {
 	if asyncTimerChanForOS() {
-		// Redox currently misses wakeups in the synchronous timer-channel
-		// path. Keep timer channels on the older asynchronous runtime path
-		// until the scheduler/netpoll wakeup path is fixed.
+		// Retain the asynchronous path on targets whose scheduler/netpoll
+		// wakeups have not yet been qualified for synchronous timer channels.
 		return nil
 	}
 
