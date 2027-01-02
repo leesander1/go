@@ -313,7 +313,7 @@ func getPageSize() uintptr {
 }
 
 func osinit() {
-	numCPUStartup = 1
+	numCPUStartup = getCPUCount()
 
 	physPageSize = 4096
 }

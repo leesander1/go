@@ -25,6 +25,9 @@ func TestRedoxCPUCount(t *testing.T) {
 		if got := runtime.RedoxCPUCount(); int(got) != want {
 			t.Fatalf("getCPUCount() = %d, kernel reports %d", got, want)
 		}
+		if got := runtime.NumCPU(); got != want {
+			t.Fatalf("NumCPU() = %d, kernel reports %d", got, want)
+		}
 		t.Logf("CPU discovery reports %d; production scheduling policy is unchanged", want)
 		return
 	}

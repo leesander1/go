@@ -53,7 +53,7 @@ TEXT runtime·asmsysvicall6(SB),NOSPLIT,$0
 	PUSHQ	DI			// save for later
 	MOVQ	libcall_fn(DI), R10
 	MOVQ	libcall_args(DI), R11
-	MOVQ	$0, R12
+	MOVQ	SP, R12
 	MOVQ	$0, R13
 
 	get_tls(CX)
@@ -76,7 +76,6 @@ skiperrno1:
 	JEQ	skiplibcstack
 	MOVL	$1, DX
 	MOVL	DX, (m_mOS+mOS_libcCallStackInUse)(BX)
-	MOVQ	SP, R12
 	MOVQ	BX, R13
 	LEAQ	LIBC_CALL_STACK_SIZE(AX), SP
 	ANDQ	$~15, SP
@@ -93,14 +92,13 @@ skiplibcstack:
 	MOVQ	40(R11), R9
 skipargs:
 
+	// Startup and nested calls may not use the dedicated libc stack.
+	// Align either path for SysV callees, then restore the saved frame.
+	ANDQ	$~15, SP
 	// Call SysV function
 	XORL	AX, AX			// no vector arguments for variadic callees
 	CALL	R10
-	CMPQ	R12, $0
-	JEQ	skiprestorestack
 	MOVQ	R12, SP
-
-skiprestorestack:
 
 	// Return result
 	POPQ	DI

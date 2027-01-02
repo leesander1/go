@@ -25,3 +25,17 @@ func TestRedoxGOMAXPROCSStaysSingleP(t *testing.T) {
 		t.Fatalf("GOMAXPROCS(0) = %d, want 1", got)
 	}
 }
+
+func TestRedoxDefaultGOMAXPROCSStaysSingleP(t *testing.T) {
+	old := runtime.GOMAXPROCS(1)
+	defer runtime.GOMAXPROCS(old)
+	for range 3 {
+		runtime.SetDefaultGOMAXPROCS()
+		if got := runtime.GOMAXPROCS(0); got != 1 {
+			t.Fatalf("SetDefaultGOMAXPROCS left %d processors, want 1", got)
+		}
+		if runtime.GOMAXPROCSUpdateHelperReady() {
+			t.Fatal("automatic GOMAXPROCS updates enabled on Redox")
+		}
+	}
+}
